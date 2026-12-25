@@ -1,0 +1,934 @@
+Revision: 75b83d9e4a54b9f19facc4d97adda9b48ba7ad31
+Author: Kaikuo ZHUO
+Date: 2012-8-28 10:06:22
+Message:
+增加调试的打印
+
+
+----
+Modified : cdocgen.py
+
+Revision: 010561c6eef05d66b957362846202cab39e68546
+Author: Kaikuo ZHUO
+Date: 2012-7-24 13:53:32
+Message:
+更新模板相关工作
+
+
+----
+Modified : README
+Modified : cdocgen.py
+Modified : clang/clex.py
+Modified : clang/cyacc.py
+Modified : word/cword.py
+
+Revision: 681e4083fb120e4cc99d06b4e4a6a83f42d73b3e
+Author: Kaikuo ZHUO
+Date: 2012-7-18 14:21:09
+Message:
+增加continue模式，
+
+默认文件将执行clean工作，删除模板
+----
+Modified : cdocgen.py
+Modified : doc/features.txt
+Modified : doc/index.txt
+Added : doc/operation.txt
+Modified : word/cword.py
+
+Revision: d2834f41d277a1e6db134cd2856d96c88cfdcb18
+Author: Kaikuo ZHUO
+Date: 2012-3-20 9:31:20
+Message:
+add trace option for tracing bugs
+
+
+----
+Modified : cdocgen.py
+Modified : visio/cvisio.py
+Added : visio/tvisio.py
+Modified : visio/visioflow.py
+
+Revision: 8fd08da80902ddd8854147897a9e262ac0b562c9
+Author: Kaikuo ZHUO
+Date: 2012-3-20 8:47:59
+Message:
+modify for sep to ;
+
+
+----
+Modified : common/cgrammar.py
+
+Revision: 39059f09aa7b76ae0d0415aad66ed4d762618278
+Author: Kaikuo ZHUO
+Date: 2012-3-17 14:49:24
+Message:
+修正返回值类型包含*时，获取函数名的一个bug
+
+
+----
+Modified : common/cgrammar.py
+Modified : common/debug.py
+Modified : visio/cvisio.py
+
+Revision: 087749fdcb09e0f3fc4ed75ade23048874a42a2c
+Author: Kaikuo ZHUO
+Date: 2012-3-16 7:37:42
+Message:
+Merge branch 'master' of https://code.google.com/p/cdocgen
+
+Conflicts:
+	clang/clex.py
+resolved clex.py encoding conflict, clean cdocgen.bat
+----
+Modified : cdocgen.bat
+Modified : clang/clex.py
+Modified : cdocgen.bat
+Modified : cdocgen.py
+Modified : clang/clex.py
+Modified : clang/cyacc.py
+Modified : common/ccondraw.py
+Modified : common/cglobal.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+Modified : common/debug.py
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: 6310bda1b1c15afbb9b29e510d625ec6c3837dc5
+Author: wangjun03@gmail.com
+Date: 2012-3-8 14:10:52
+Message:
+当使用-k 参数，
+
+而对应的keyword文件不在预期目录或者不存在时，打印报警信息，并退出
+可以减少配置错误浪费在生成文档上的时间
+----
+Modified : clang/clex.py
+
+Revision: f99137ea5433eddb4a68b2798d1f11cc34177b79
+Author: Kaikuo ZHUO
+Date: 2012-3-16 7:27:22
+Message:
+convert some file encodings to utf-8
+
+Signed-off-by: Kaikuo ZHUO <kaikuo.zhuo@gmail.com>
+----
+Modified : cdocgen.bat
+Modified : cdocgen.py
+Modified : clang/clex.py
+Modified : clang/cyacc.py
+Modified : common/ccondraw.py
+Modified : common/cglobal.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+Modified : common/debug.py
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: 2b55c079efe6cce24ffeddc5bffe8e7019a12e5a
+Author: Kaikuo ZHUO
+Date: 2012-3-7 7:47:10
+Message:
+增加对hex数字常量的支持
+
+
+----
+Modified : clang/clex.py
+
+Revision: 85fe15e221dde9a53201e2f233738b2132a14809
+Author: Kaikuo ZHUO
+Date: 2012-2-22 18:32:20
+Message:
+更新文件
+
+
+----
+Modified : README
+Modified : bin/compile.py
+Modified : bin/compile.pyc
+Modified : cdocgen.py
+Modified : clang/clex.py
+Modified : doc/conf.py
+Modified : doc/features.txt
+Modified : doc/index.txt
+Modified : update.bat
+Modified : visio/cvisio.py
+
+Revision: 7fced566f719f495a53131f58cd98e0297943781
+Author: Kaikuo ZHUO
+Date: 2012-2-22 18:31:41
+Message:
+增加文本画图选项，修正文本模式下绘图节点解析故障
+
+
+----
+Modified : common/ccondraw.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+Modified : common/debug.py
+
+Revision: 9406e39cb158b473ce3c173bd27edc04edffc060
+Author: Kaikuo ZHUO
+Date: 2012-2-12 22:26:47
+Message:
+去除函数最后一个分号
+
+
+----
+Modified : common/cgrammar.py
+
+Revision: a69ecd52a3a3a3abd3eeeb3643221a5bfca818fa
+Author: Kaikuo ZHUO
+Date: 2012-2-8 10:07:35
+Message:
+增强ceyacc对if/else的判断
+
+
+----
+Modified : clang/ceyacc.py
+
+Revision: 3678e53d80e67695768d238d6f7eed82841cd9ef
+Author: Kaikuo ZHUO
+Date: 2012-2-4 23:40:20
+Message:
+选择语句使用statement,case/default修改
+
+
+----
+Modified : clang/cyacc.py
+
+Revision: 7c6e41ef75e3f94a85a2a86508aaad5185e425c0
+Author: Kaikuo ZHUO
+Date: 2012-2-4 23:39:01
+Message:
+增加endlineno支持
+
+
+----
+Modified : clang/yacc.py
+
+Revision: 9e37324ddce3d039025f5af6ed97e7887cff9902
+Author: Kaikuo ZHUO
+Date: 2012-2-4 23:38:16
+Message:
+增加了get_switch，在switch语法中，对case/default/break进行整理，彻底解决switch/case问题
+
+
+----
+Modified : common/cgrammar.py
+
+Revision: 514384a4cb986c9644a31a9f87210558faa826d8
+Author: Kaikuo ZHUO
+Date: 2012-2-4 23:37:17
+Message:
+增加endlineno的更新
+
+
+----
+Modified : common/chandler.py
+
+Revision: d8e30601dd9b86cf2fa71cec0a4feac35e0913d4
+Author: Kaikuo ZHUO
+Date: 2012-2-4 23:36:24
+Message:
+增加打印测试代码
+
+
+----
+Modified : common/ccondraw.py
+
+Revision: 507a771e805e0eb490c94f18215a221b37d90c3a
+Author: Kaikuo ZHUO
+Date: 2012-2-4 15:19:33
+Message:
+改进全局break和continue
+
+
+----
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: 0d3353bd44c2bb443dfe36ed31a4ec463d64a4fd
+Author: Kaikuo ZHUO
+Date: 2012-2-4 15:19:08
+Message:
+提交特性
+
+
+----
+Added : doc/features.txt
+
+Revision: a8eef5b35a9b75ee6571941c3318da75b6f254e3
+Author: Kaikuo ZHUO
+Date: 2012-2-4 15:16:20
+Message:
+增加对/*- */风格的支持
+
+
+----
+Modified : clang/clex.py
+
+Revision: 476b1d64203bab30667303683603928aa83598fa
+Author: Kaikuo ZHUO
+Date: 2012-2-3 17:20:04
+Message:
+更新行号，更新帮助文件
+
+
+----
+Modified : README
+Modified : clang/ceyacc.py
+Modified : clang/clex.py
+Modified : clang/cyacc.py
+Modified : clang/doxylex.py
+Modified : clang/yacc.py
+Modified : doc/conf.py
+Modified : doc/principle.txt
+
+Revision: 169f5a404f36b430f223b4014f7944e9be5c73f9
+Author: Kaikuo ZHUO
+Date: 2012-2-3 17:19:23
+Message:
+修正FOR出口的绘图
+
+
+----
+Modified : visio/cvisio.py
+
+Revision: 7fed65624cec08c05cda18f7ec61592bed573c1a
+Author: Kaikuo ZHUO
+Date: 2012-2-3 17:18:45
+Message:
+更新绘图的起始点
+
+
+----
+Modified : visio/visioflow.py
+
+Revision: 2e82f4c83d9b255adfe62f10eceb0c3a41fdaebb
+Author: Kaikuo ZHUO
+Date: 2012-2-3 17:16:58
+Message:
+更新复合语句的行号问题
+
+
+----
+Modified : common/ccondraw.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+
+Revision: ea78b25b4a0c52a098f83e88726a097a51b2a6b1
+Author: Kaikuo ZHUO
+Date: 2012-2-3 17:16:11
+Message:
+增加ignore相关内容
+
+
+----
+Modified : common/cglobal.py
+
+Revision: c0542a4d1f31a496bca1b7aedba1df2e4333cf22
+Author: Kaikuo ZHUO
+Date: 2012-2-3 17:15:39
+Message:
+增加文件通配符
+
+
+----
+Modified : cdocgen.py
+Deleted : clang/cdoc.py
+
+Revision: 11c85b9288f237cde560bb75332dd75191a5b7ca
+Author: Kaikuo ZHUO
+Date: 2012-2-2 16:07:11
+Message:
+修正一处笔误
+
+
+----
+Modified : clang/ceyacc.py
+Deleted : clang/clex.pyc
+
+Revision: 5e20f82ee208436dfd5aca52cfbc2164493fd7d4
+Author: Kaikuo ZHUO
+Date: 2012-2-2 16:06:39
+Message:
+增强对default: break/ case s:break;的判定
+
+
+----
+Modified : clang/cyacc.py
+
+Revision: 6b949bc0975e5897e9e89267333d0f2a0746eb23
+Author: Kaikuo ZHUO
+Date: 2012-2-2 16:04:37
+Message:
+修正一个keyword列表的bug
+
+
+----
+Modified : clang/clex.py
+
+Revision: efd4d123039704a21696b92f0e2bca5d0f927c5c
+Author: Kaikuo ZHUO
+Date: 2012-2-2 15:41:59
+Message:
+在enhance模式下增强if/else的单语句判断
+
+
+----
+Modified : clang/ceyacc.py
+Modified : clang/cyacc.py
+Modified : common/chandler.py
+
+Revision: 8ee5438b1e5f6082e728af4cf319288abaf16b2f
+Author: Kaikuo ZHUO
+Date: 2012-2-2 13:34:27
+Message:
+增加case: break和default: break;的处理
+
+
+----
+Modified : cdocgen.py
+Modified : clang/ceyacc.py
+Modified : clang/clex.py
+Modified : clang/clex.pyc
+Modified : clang/doxylex.py
+Modified : common/cglobal.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+Modified : word/cword.py
+
+Revision: d3fc8bc53d0eab4a7290c3c02fe70d94e07a7c4d
+Author: Kaikuo ZHUO
+Date: 2012-2-2 11:41:08
+Message:
+增加ceyacc模块
+
+
+----
+Added : clang/ceyacc.py
+
+Revision: 81e0b7bfcfa5009313b18ecad4216621bf0b804b
+Author: Kaikuo ZHUO
+Date: 2012-2-1 16:49:29
+Message:
+更新版本，增加visio操作和word操作的互斥
+
+
+----
+Modified : README
+Modified : cdocgen.py
+Modified : ud.sh
+
+Revision: 22a78673331e3c305f988da13817f8989bfe514d
+Author: Kaikuo ZHUO
+Date: 2012-2-1 16:48:59
+Message:
+增加判断语句的?
+
+
+----
+Modified : common/cgrammar.py
+
+Revision: 4e8317eac8bbe85ad65675067966ef4f0c064446
+Author: Kaikuo ZHUO
+Date: 2012-2-1 15:47:30
+Message:
+修订alias相关的故障
+
+
+----
+Modified : visio/cvisio.py
+
+Revision: 697392b18cc929f8ccb777610f2ff2fb81a0f455
+Author: Kaikuo ZHUO
+Date: 2012-2-1 11:38:48
+Message:
+增加START标志
+
+将RETURN变成普通Ｐ
+----
+Modified : visio/cvisio.py
+
+Revision: 286deef41e182b0e2e70da91ff0ee7f05e9448c4
+Author: Kaikuo ZHUO
+Date: 2012-2-1 2:05:09
+Message:
+增加for的注释解析功能
+
+
+----
+Modified : common/cgrammar.py
+
+Revision: 4cbfa95867b74a2becfde65031589538c13708da
+Author: Kaikuo ZHUO
+Date: 2012-2-1 2:04:29
+Message:
+增加左边连线的选项
+
+
+----
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: 0a7e8a1f7a79405c799b90387931eb8897af2385
+Author: Kaikuo ZHUO
+Date: 2012-2-1 0:30:27
+Message:
+京喜调整部分连线的方向
+
+
+----
+Modified : README
+Modified : cdocgen.py
+Modified : doc/index.txt
+Modified : doc/principle.txt
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: f812e1707b56b12712a6c5ee5c9a478448aefd45
+Author: Kaikuo ZHUO
+Date: 2012-1-31 10:15:01
+Message:
+初步完成v0.1
+
+
+----
+Modified : bin/compile.pyc
+Modified : bin/setup.pyc
+Added : cdocgen.bat
+Added : cdocgen.py
+Modified : common/cgrammar.py
+Added : ud.sh
+Modified : update.bat
+Deleted : visio/cvisiodraw.py
+Deleted : vmake.py
+Added : ziplist.txt
+
+Revision: dcde4cd192239cb8b53487d458d60b70a9163183
+Author: Kaikuo ZHUO
+Date: 2012-1-30 22:51:49
+Message:
+增加输入，输出，格式化文件模板等问题
+
+
+----
+Modified : common/cglobal.py
+Modified : common/cgrammar.py
+Modified : common/debug.py
+Modified : doc/index.txt
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+Modified : word/cword.py
+Modified : word/dst.doc
+
+Revision: b2a05a32b6560d37a51d9c89dd6acadfe956ec2f
+Author: Kaikuo ZHUO
+Date: 2012-1-30 20:24:46
+Message:
+??
+
+
+----
+Modified : visio/cvisio.py
+
+Revision: a0e4ac7dab67411c5ce34b7d7e2a2e61ab1d5ba5
+Author: Kaikuo ZHUO
+Date: 2012-1-30 14:31:11
+Message:
+更新模板
+
+
+----
+Added : word/__init__.py
+Added : word/_template.doc
+
+Revision: 179cebb6e39108b02775c8a025b2c641a0686eda
+Author: Kaikuo ZHUO
+Date: 2012-1-30 14:06:52
+Message:
+增加相关问题，修正IF/ELSE条件下，ELSE分支为空时连线的问题
+
+
+----
+Modified : clang/cdoc.py
+Modified : clang/cyacc.py
+Modified : clang/doxyyacc.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+Modified : common/debug.py
+Modified : doc/index.txt
+Modified : doc/principle.txt
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: 6d5508e99b2c6b18c34c970780288d89982ac2ce
+Author: Kaikuo ZHUO
+Date: 2012-1-25 21:13:33
+Message:
+初步具备联动功能
+
+
+----
+Added : clang/cdoc.py
+Modified : clang/clex.py
+Modified : clang/clex.pyc
+Modified : clang/cyacc.py
+Modified : clang/doxylex.py
+Modified : clang/doxyyacc.py
+Modified : common/cglobal.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+Deleted : txt/1.txt
+Deleted : txt/a.txt
+Deleted : txt/b.txt
+Deleted : txt/bas.txt
+Deleted : txt/c.txt
+Deleted : txt/d.txt
+Deleted : txt/e.txt
+Deleted : txt/f.txt
+Deleted : txt/for.txt
+Deleted : txt/fun.txt
+Deleted : txt/if.txt
+Deleted : txt/mif.txt
+Deleted : txt/nif.txt
+Deleted : txt/ret.txt
+Deleted : txt/switch.txt
+Deleted : txt/while.txt
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+Modified : word/cword.py
+Modified : word/dst.doc
+
+Revision: 2a6c90002614b77d5e7478f7d09d53993f35c740
+Author: Kaikuo ZHUO
+Date: 2012-1-24 22:48:01
+Message:
+重新细化了函数头部的解析代码，具备下一步组合操作的基础
+
+
+----
+Modified : clang/cyacc.py
+Modified : clang/doxylex.py
+Modified : common/ccondraw.py
+Modified : common/cglobal.py
+Modified : common/cgrammar.py
+Modified : common/chandler.py
+
+Revision: ca22c4d960ecd0f42bde45922d74aa952aabf81d
+Author: Kaikuo ZHUO
+Date: 2012-1-24 2:02:27
+Message:
+将原chandler处理为类的形式
+
+
+----
+Modified : clang/cyacc.py
+Modified : common/ccondraw.py
+Added : common/cgrammar.py
+
+Revision: 8a2812d089bd70d73b66255adc370be5f247b418
+Author: Kaikuo ZHUO
+Date: 2012-1-22 1:08:54
+Message:
+初步完整的一个版本
+
+
+----
+Modified : common/cglobal.py
+Modified : common/chandler.py
+Modified : doc/index.txt
+Modified : doc/principle.txt
+Modified : txt/c.txt
+Modified : visio/cvisio.py
+Modified : visio/visioflow.py
+
+Revision: f9cfa95be913ab66d1fd80478520b7e4856fe791
+Author: Kaikuo ZHUO
+Date: 2012-1-22 1:07:59
+Message:
+cword初步具备详细设计更新功能
+
+
+----
+Added : word/cword.py
+Added : word/dst.doc
+
+Revision: 71afd831e97ad835acfb0b9bb21938990ebbfe27
+Author: Kaikuo ZHUO
+Date: 2012-1-20 15:03:20
+Message:
+增加visio操作的类
+
+
+----
+Added : visio/cvisio.py
+
+Revision: d8fffe9097b9e67368178bbdad13de4bc41942af
+Author: Kaikuo ZHUO
+Date: 2012-1-20 1:20:40
+Message:
+优化打印选项
+
+
+----
+Modified : common/ccondraw.py
+Modified : common/cglobal.py
+Modified : common/chandler.py
+
+Revision: 7f02d0cf6337955eccc6e925aa0af03820ae6a0e
+Author: Kaikuo ZHUO
+Date: 2012-1-20 1:20:10
+Message:
+优化多个函数调用时的冲突
+
+
+----
+Modified : clang/cyacc.py
+Modified : clang/doxyyacc.py
+
+Revision: f504090a51d79c67114725dd7b210a9543e346fc
+Author: Kaikuo ZHUO
+Date: 2012-1-19 16:29:34
+Message:
+a stable status
+
+
+----
+Added : .gitignore
+Modified : clang/clex.pyc
+Modified : clang/doxyyacc.py
+Deleted : clang/lextab.pyc
+Deleted : clang/parser.out
+Deleted : clang/parsetab.pyc
+Modified : common/ccondraw.py
+Modified : common/cglobal.py
+Modified : common/chandler.py
+Deleted : readme.wiki
+
+Revision: 38db9256821a353fcc9c68a7587210e4aa56a00e
+Author: Kaikuo ZHUO
+Date: 2012-1-19 16:28:51
+Message:
+modify visio operation
+
+
+----
+Modified : visio/cvisiodraw.py
+Modified : visio/visioflow.py
+
+Revision: dc1ebfba18076bdf88a965873b329e6bfbe06924
+Author: Kaikuo ZHUO
+Date: 2012-1-19 16:28:05
+Message:
+remove pyc and tags files
+
+
+----
+Deleted : clang/lex.pyc
+Deleted : clang/tags
+Deleted : clang/yacc.pyc
+Deleted : common/ccondraw.pyc
+Deleted : common/cglobal.pyc
+Deleted : common/chandler.pyc
+Added : common/debug.py
+Added : doc/conf.py
+Added : doc/index.txt
+Added : doc/make.bat
+Added : doc/principle.txt
+Deleted : tags
+
+Revision: cadb339cfa187b8d26b788b7e148711014ced5f6
+Author: Kaikuo ZHUO
+Date: 2012-1-19 9:31:47
+Message:
+update class something
+
+
+----
+Modified : common/ccondraw.py
+Modified : common/cglobal.py
+Modified : common/chandler.py
+
+Revision: 720f02a0ec9f4be68f8cc45cd92e840fd3b982bd
+Author: Kaikuo ZHUO
+Date: 2012-1-19 9:30:23
+Message:
+delete some unneccesary files
+
+
+----
+Deleted : clang/lextab.py
+Deleted : clang/parsetab.py
+Deleted : clang/vparser.py
+Deleted : clang/ytool.py
+
+Revision: 355db00016690394cfaf488177fb29be32a25e46
+Author: Kaikuo ZHUO
+Date: 2012-1-18 22:53:51
+Message:
+"update comment"
+
+
+----
+Modified : clang/doxylex.py
+
+Revision: 6ce29151ce697d9f2088a8131311157417e9636b
+Author: Kaikuo ZHUO
+Date: 2012-1-18 22:53:01
+Message:
+"new class usage"
+
+
+----
+Modified : clang/doxyyacc.py
+
+Revision: 0c41c062fbe734032fb985af84682760c5ad37c4
+Author: Kaikuo ZHUO
+Date: 2012-1-18 22:52:49
+Message:
+"new class usage"
+
+
+----
+Modified : clang/cyacc.py
+
+Revision: 6454a2b06068c1f288c5075039a13f3c469e49cb
+Author: Kaikuo ZHUO
+Date: 2012-1-18 22:38:05
+Message:
+"merge two classes"
+
+
+----
+Modified : common/chandler.py
+
+Revision: 9bf40025f2e22de0db04027408ff61aeb93fd5fc
+Author: Kaikuo ZHUO
+Date: 2012-1-18 18:07:42
+Message:
+modified some class
+
+
+----
+Modified : README
+
+Revision: 87a1ae9516333301917e4348e3e04a5046a6501b
+Author: Kaikuo ZHUO
+Date: 2012-1-8 23:55:17
+Message:
+cdoc and doxy style parsing almost OK
+
+
+----
+Modified : clang/doxylex.py
+Added : clang/doxyyacc.py
+Added : clang/ytool.py
+
+Revision: 9a7f7151b1eceee2b7edc53a6d02f3e8576af16b
+Author: Kaikuo ZHUO
+Date: 2012-1-8 22:51:51
+Message:
+"add cyacc"
+
+
+----
+Added : clang/cyacc.py
+
+Revision: 0e61780911e603fdf169b73df29b6f193bda47af
+Author: Kaikuo ZHUO
+Date: 2012-1-8 19:21:02
+Message:
+"add auto-build lexer option"
+
+
+----
+Modified : clang/clex.py
+
+Revision: 475b183db2338c3d33b47c993a12f2007aa74ab7
+Author: Kaikuo ZHUO
+Date: 2012-1-8 19:16:10
+Message:
+"add doxylex, can get token now"
+
+
+----
+Added : clang/doxylex.py
+
+Revision: 591067eee194c6418f8348ce749e1988402fa388
+Author: Kaikuo ZHUO
+Date: 2012-1-8 9:52:24
+Message:
+"change clex to class structure"
+
+
+----
+Modified : clang/clex.py
+
+Revision: 26710b513f27a7a13b240f860b9d3b18ae0fe476
+Author: kaikuo.zhuo
+Date: 2012-1-4 11:05:11
+Message:
+first commit
+
+
+----
+Added : README
+Added : bin/__init__.py
+Added : bin/compile.py
+Added : bin/compile.pyc
+Added : bin/setup.py
+Added : bin/setup.pyc
+Added : clang/__init__.py
+Added : clang/clex.py
+Added : clang/clex.pyc
+Added : clang/lex.py
+Added : clang/lex.pyc
+Added : clang/lextab.py
+Added : clang/lextab.pyc
+Added : clang/parser.out
+Added : clang/parsetab.py
+Added : clang/parsetab.pyc
+Added : clang/tags
+Added : clang/vparser.py
+Added : clang/yacc.py
+Added : clang/yacc.pyc
+Added : clean.bat
+Added : common/__init__.py
+Added : common/ccondraw.py
+Added : common/ccondraw.pyc
+Added : common/cglobal.py
+Added : common/cglobal.pyc
+Added : common/chandler.py
+Added : common/chandler.pyc
+Added : readme.wiki
+Added : tags
+Added : test.bat
+Added : test/__init__.py
+Added : test/lex_test.py
+Added : txt/1.txt
+Added : txt/a.txt
+Added : txt/b.txt
+Added : txt/bas.txt
+Added : txt/c.txt
+Added : txt/d.txt
+Added : txt/e.txt
+Added : txt/f.txt
+Added : txt/for.txt
+Added : txt/fun.txt
+Added : txt/if.txt
+Added : txt/mif.txt
+Added : txt/nif.txt
+Added : txt/ret.txt
+Added : txt/switch.txt
+Added : txt/while.txt
+Added : update.bat
+Added : visio/__init__.py
+Added : visio/cvisiodraw.py
+Added : visio/visioflow.py
+Added : vmake.py
+

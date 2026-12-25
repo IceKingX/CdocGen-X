@@ -1,0 +1,222 @@
+==============
+生成详细设计
+==============
+
+任务分解
+============
+详细设计通常分为以下几部分内容：
+ #. 编写目的，背景等
+ #. 模块在整体系统中的调用关系
+ #. 模块的结构描述
+ #. 模块中实现函数的描述
+
+其中，1~3条通常需要手动填写，第4条可以从代码注释中自动生成。从而，可按照如下结构进行详细设计的组织。::
+
+  +---手动部分（内容不为空，手动填写）----------
+   1. 概述
+   1.1 xxxx
+     xxxxx
+   2. xxxx
+   2.1 xxxx
+     xxxxx
+   2.2 xxxx
+  +---自动部分（内容为空，调用工具后自动更新）---
+   n. 详细设计
+   n.1 xx函数
+   n.1.1 函数说明表
+        表格
+   n.1.2 程序流程
+        图
+   n.2 yy函数 
+   n.2.1 函数说明表
+        表格
+   n.2.2 程序流程
+        图
+  +--------------------------------------
+
+则，可由开发者为每个模块维护一个文档，在文档中按照cdocgen的要求加入支持自动插入详细设计功能的格式文件，并将上述文档作为cdocgen的输入文件，自动生成最终版详细设计。
+
+例如，A模块包含三个文件a1.c，a2.c，a3.c。则可根据项目的文档模板创建 XX项目_YY系统A模块详细设计\_.doc（加下划线以示区别），并在本文件中的手动部分进行文件相关内容的描述。从而，当相关的代码更新时，要求作者更新相应的注释部分，此时可采取以下命令更新详细设计。::
+
+  cdocgen --input=XX项目_YY系统A模块详细设计_.doc 
+          --output=XX项目_YY系统A模块详细设计.doc a1.c a2.c a3.c
+
+此时，cdocgen将从源代码中抽取函数相关的注释信息，并将其进行解析。函数内部结构以流程图的方式进行体现，函数相关说明以函数说明表的方式进行说明。自动生成的部分和手动填写的部分互不影响，这样就方便地维护模块详细设计文件了。
+
+自动部分模板要求
+===================
+
+自动模板部分目前以书签的方式进行。要求模板按照以下方式进行：::
+
+    编号x 详细设计（一级标题）
+    编号x.y（书签dd_begin）xx函数（二级标题）
+    编号x.y.1 函数说明表（三级标题）
+        表tt 说明表（表格编号，居中）
+       标    识          （空）
+       概    述          （空）
+       参    数          （空）
+       返 回 值          （空）
+       引用函数          （空）
+       说    明          （空）
+    编号x.y.2 程序流程（三级标题）
+             （空行，居中）
+       图ff 函数流程图（图片编号，居中）
+    （书签dd_end）
+
+注意，以上顺序和内容不能发生变化，否则将影响到所有详细设计内容的更新。具体的模板格式，可参见user/_template.doc文件。
+     
+
+函数头部注释要求
+===================
+函数头部应使用/\*\* \*/风格的注释标识。
+
+要求函数添加如下注释：
+ - @brief 为函数的概述
+ - @param 为函数的参数
+ - @return 为函数的返回值
+ - @depth 为函数的深度
+ - @alias 可以强制将某个组合语句合并为一个节点
+ - @details 可以补充详细说明
+
+当某一项为空，或者不存在时，本工具将使用默认字符串进行填充。
+
+在函数头部注释中，增加@ignore关键字时，表示本函数的详细设计将被忽略。
+
+函数注释实例
+===================
+
+以下以一个简单的文件为例,解释应如何在源文件中添加注释,以便支持cdocgen: ::
+
+ /***
+  * @brief sync_adjust Function
+  * 
+  * @param dis 简单的距离
+  *           - 其他类型不对
+  *           - 这也不对
+  * @param type 类型
+  * 
+  * @return 交叉点校正的数量
+  *		- -1 表示非法
+  *		- 其他 表示合法 
+  * @details 这个函数利用了交叉点的距离和后一个交叉点的类型
+  * 	如果被使用,需要特别注意相关事项
+  */
+ int16_t sync_adjust(uint16_t dis, int16_t type)
+ {
+ 	int16_t index;
+ 	char *str = "sldkfl sdfk lksdf \ lksdf ";
+ 	/*- count++ */
+ 	_sync_count++;	
+ 	/*- typeOK */
+ 	if (type >=0 )
+ 	{	
+ 		/*- get sync num */
+ 		index = sync_get_index(type, count - last_sync_dis, NULL);
+ 
+ 		/*- if first sync */
+ 		if (sync_count() == 1)
+ 		{
+ 			last_sync_dis = dis;	/*-< update dis */
+ 			index = -1;
+ 		}else{;}
+ 		   
+ 		if (index != -1){
+ 			last_sync_dis = dis;	
+ 		}else{;}
+ 	}else{
+ 	   index = -1;
+ 	}
+ 	return index;
+ }
+
+注意,在cdocgen中,支持/\*\* \*/风格的注释。其中,/\*\* \*/风格的注释用于解释下一行,/\*\*< \*/风格的注释用于解释当前行。
+以上函数头部中的信息将自动被提取并存入详细设计文件。
+
+cdocgen的文档注释以代码段为单位,在函数sync_adjust中,代码段划分如下： 
+
+**代码段1**::
+
+  	int16_t index;
+  	char *str = "sldkfl sdfk lksdf \ lksdf ";
+  	/** count++ */
+  	_sync_count++;	
+
+**代码段2**::
+
+  	/** typeOK */
+  	if (type >=0 )
+  	{	
+
+代码段2.1 ::
+
+  		/** get sync num */
+  		index = sync_get_index(type, count - last_sync_dis, NULL);
+  
+代码段2.2 ::
+
+  		/** if first sync */
+  		if (sync_count() == 1)
+  		{
+  			last_sync_dis = dis;	/**< update dis */
+  			index = -1;
+  		}else{;}
+  		   
+代码段2.3 ::
+
+  		if (index != -1){
+  			last_sync_dis = dis;	
+  		}else{;}
+
+代码段2.4 ::
+
+  	}else{
+  	   index = -1;
+  	}
+
+**代码段3**::
+
+  	return index;
+
+cdocgen将以代码段为单位提取doxgen风格的注释,如果找到有效注释,将以注释作为流程图节点的描述,如果未找到注释,则提取语句作为节点的描述。
+
+从而上述文件生成的流程图如下所示：
+
+.. image:: _static/flowchart.png
+
+关键字扩展实例
+===================
+
+前文提到,本工具支持关键字列表的添加,以下进行简单描述。
+
+本工具需要通过keyword选项进行关键字列表的额外定义,之后可正常实现关键字的替代以实现正确的语法解析功能。 ::
+
+ cdocgen --keyword="key.ini" *.c
+
+以下是一份key.ini的示例 ::
+
+  # 行首'#'表示注释
+  # 配置文件语法为： 自定义关键字=标准关键字
+  # 标准关键字包括：'AUTO', 'BREAK', 'CASE', 'CHAR', 'CONST', 'CONTINUE', 'DEFAULT', 'DO', 'DOUBLE',
+  #        'ELSE', 'ENUM', 'EXTERN', 'FLOAT', 'FOR', 'GOTO', 'IF', 'INT', 'LONG', 'REGISTER',
+  #        'RETURN', 'SHORT', 'SIGNED', 'SIZEOF', 'STATIC', 'STRUCT', 'SWITCH', 'TYPEDEF',
+  #        'UNION', 'UNSIGNED', 'VOID', 'VOLATILE', 'WHILE',  
+  # 如果=后面为空,则持续上一次的类型,如果不标记=,也持续上一次的类型
+  
+  STATIC	=STATIC
+  STATIC2
+  
+  CONST	=CONST
+  UINT16	=INT
+  UINT32
+  UINT8  
+  INT16 
+  INT32
+  INT8  
+
+关键字自定义文件的语法如下：
+
+ - 行首'#'表示注释
+ - 基本语法为 CUSTOM_KEYWORD=KEYWORD
+ - 后续的关键字中,可省略=KEYWORD部分,此时将默认为最近一次有效的关键字
+
+

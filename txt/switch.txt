@@ -1,0 +1,42 @@
+f1()
+{
+	if (a){
+		/** sw */
+		switch(e1)
+		{
+			/** case e2*/
+			case e2:
+				/** dodo e2*/
+				go();
+				/* break e2*/
+				break;
+
+			case e3:
+				/** e.3*/
+				go();
+				/* break e3*/
+				break;
+
+			case e32:
+				/** e.32*/
+				go();
+				/* break e3 2*/
+
+
+			case e4:
+				/** e.4*/
+				go();
+				/* break e4*/
+				break;
+
+				//		/** default*/
+				//		default:
+				//			/** defl*/
+				//			a();
+		}
+	}
+
+	/** gogo*/
+	asgg();
+
+}

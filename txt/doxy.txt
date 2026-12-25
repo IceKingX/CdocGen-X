@@ -1,0 +1,15 @@
+ * @file 2.txt
+ * @brief This is a file of
+ 		  going donw
+ * @author 
+ * @date 2012-01-08
+ * 
+ * $Id$
+ * @brief sync_adjust Function
+ * goon
+ * @param "dis*dis " ¿ÉÄÜ ...
+ * @param type 
+ * 
+ * @return code
+ 		- 0 sdf
+		- 1 lskdf

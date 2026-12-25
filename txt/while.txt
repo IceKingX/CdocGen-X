@@ -1,0 +1,23 @@
+file ()
+{
+
+	while(e7)
+	{
+		/** step6.1*/
+		do_som();
+		/** step6.2*/
+
+		go();
+	}
+
+	do{
+
+		gogo1();
+		gogo2();
+		gogo3();
+
+	}while(haha);
+
+	/** final*/
+	gogo();
+}

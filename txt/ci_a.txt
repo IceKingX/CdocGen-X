@@ -1,0 +1,57 @@
+/**
+ * @brief AT列车接近的检查条件
+ * 
+ * @param   route_id  近路结构体指针 范围:route_id ！= NULL
+ * 
+ * @return 
+ *    ----成功: E_OK(0)
+ *    ----失败:-E_ERR(-1)
+ */
+
+int16_t AT_approach_check_condition(route_info_t *route_id)
+{
+    /*- 局部变量定义并初始化 */
+    int16_t sig_index = -E_ERR;
+    int16_t can_flag = -E_ERR;
+    int16_t fault_flag = -E_ERR;
+    route_info_t *route = route_id;
+    int16_t ret = -E_ERR;
+    WSAP(route);
+    can_flag = Check_signal_can_repoen_condition(route_id);
+    fault_flag = at_route_open_check(route);
+    sig_index = route->r_start_signal->s_index;    
+    /*- 开放条件检查满足 */
+    if((can_flag == E_OK)&&(fault_flag == E_OK))
+    {
+        /*- 设置返回值为成功 */
+       ret = E_OK; 
+       Can_Reopen_Signal[route->r_index] = FALSE;
+    }
+    /*- 存在故障关闭的情景 */
+    else if( fault_flag == -E_ERR)
+    {
+        /*- 信号机是正常关闭 */
+        if(Norm_Close_Signal[sig_index]== TRUE)
+        {
+            /*- 如果已经查到了正常跨压,就不设置故障关闭了 */
+        }
+        else
+        {
+            /*- 信号机设置为非正常关闭 */
+            Fault_Close_Signal[route->r_index] = TRUE;
+            Can_Reopen_Signal[route->r_index] = FALSE;
+        }
+        /*- 设置返回值为失败 */
+        ret = -E_ERR;  
+    }
+    else
+    {
+        /*- 只有自动重开的场景,将可以自动重开标志置起 */
+        Can_Reopen_Signal[route->r_index] = TRUE;
+        ret = -E_ERR;
+    }
+    /*- 返回返回值 */
+    return (ret);    
+}
+
+

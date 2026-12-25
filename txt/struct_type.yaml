@@ -1,0 +1,23 @@
+- name: byd/rts.vobc.mode
+  type: enum
+  values:
+      0: 待机
+      1: RM_UNPOS
+      2: RM_POS
+      3: CM
+      4: AM
+      5: CAM
+      6: FAM
+- name: byd/rts.track:0.1
+  type: bitmap
+  values:
+    0x01: 上行
+    0x02: 下行
+    0x08: 站台
+    0x10: 折返轨
+- name: byd/ab01.sig.io
+  type: iomap
+  values:
+    0x01: 牵引
+    0x02: 制动
+    0x04: 紧急制动

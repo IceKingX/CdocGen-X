@@ -1,0 +1,35 @@
+# Python 字节码与缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# ply 运行时生成的语法表与调试输出
+clang/c_tab.py
+clang/doxy_tab.py
+*parser.out
+*.out
+
+# 打包产物与本机构建环境
+build/
+bin/
+dist/
+nsisbuild/
+testdir/
+
+# 本机助手备忘, 不作为产品源码
+memory/
+
+# 编辑器与系统杂项
+tags
+*.bak
+*.bak.py
+*.vsdx
+Thumbs.db
+Desktop.ini
+
+# 根目录旧约定下的临时图片目录; 手册截图在 doc/images, 需要纳入版本管理
+/images/
+
+# 压缩包
+*.zip

@@ -1,0 +1,2 @@
+- E_ERR - E_ERR - E_ERR route_id - E_ERR route WSAP ( route ) route_id Check_signal_can_repoen_condition ( route_id ) route at_route_open_check ( route ) route.r_start_signal.s_index 
+can_flag == E_OK fault_flag == E_OK ( can_flag == E_OK ) && ( fault_flag == E_OK ) E_OK route.r_index route.r_index FALSE fault_flag == - E_ERR sig_index sig_index Norm_Close_Signal[] == TRUE route.r_index route.r_index TRUE route.r_index route.r_index FALSE - E_ERR route.r_index route.r_index TRUE - E_ERR ret ( ret )
