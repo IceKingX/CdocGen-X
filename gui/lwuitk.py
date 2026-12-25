@@ -54,7 +54,7 @@ except ImportError:                      # 不作为包导入时(例如直接运
     import func_index
     import visio_out, word_out
 
-GUI_VERSION = "0.2.49.2026.12"  # 桌面界面版本
+GUI_VERSION = "0.2.50.2026.12"  # 桌面界面版本
 # 智能模式: 按名单从代码目录提取函数实现到 yy.mm.dd-hh.mm.ss.c, 再衔接常规模式生成
 FUNC_SELECT_ENABLED = True
 
