@@ -2506,10 +2506,10 @@ if __name__ == '__main__':
               app_update.UPDATE_MANIFEST_URL ==
               'https://github.com/IceKingX/CdocGen-X/releases/latest/download/update.json')
         check('远端版本高于本机时判定为有更新',
-              app_update.is_newer('0.2.53.2026.12', '0.2.52.2026.12'))
+              app_update.is_newer('0.2.54.2026.12', '0.2.53.2026.12'))
         check('版本相同或更低时不提示更新',
-              not app_update.is_newer('0.2.52.2026.12', '0.2.52.2026.12')
-              and not app_update.is_newer('0.2.51.2026.12', '0.2.52.2026.12'))
+              not app_update.is_newer('0.2.53.2026.12', '0.2.53.2026.12')
+              and not app_update.is_newer('0.2.52.2026.12', '0.2.53.2026.12'))
         try:
             app_update.parse_version('不是版本')
             check('无法解析的版本号被拒绝', False)
