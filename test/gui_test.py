@@ -2138,6 +2138,40 @@ if __name__ == '__main__':
                   and list(app.lb_files.get(0, 'end')) == [today_c]
                   and bool(alerts),
                   f'mode={app.func_mode()} files={app.lb_files.get(0, "end")} alerts={alerts}')
+            expected_out = os.path.join(ext_out_dir, lwuitk.DEFAULT_OUTPUT)
+            check('仅提取后输出文件为空时填入输出目录下的默认文档',
+                  os.path.normcase(app.var_out.get()) == os.path.normcase(expected_out),
+                  app.var_out.get())
+            kept_out = os.path.join(ext_out_dir, 'user_chosen.md')
+            app.var_out.set(kept_out)
+            app._smart_auto_gen = False
+            app._smart_pending_ctx = {
+                'root': ext_dir, 'out_dir': ext_out_dir, 'c_path': today_c,
+                'names': ['good_fn', 'plain_fn', 'bad_doxy_fn'],
+                'encoding': 'auto', 'ignore_case': False, 'recursive': True, 'auto': True,
+            }
+            lwuitk.messagebox.showwarning = lambda title, msg, **kw: alerts.append((title, msg))
+            try:
+                app._on_scan_done((ext_dir, t_scan, None, True))
+            finally:
+                lwuitk.messagebox.showwarning = orig_warn
+            check('仅提取时已填写的输出文件保持不变',
+                  app.var_out.get() == kept_out, app.var_out.get())
+            app.var_out.set('')
+            app.var_format.set(lwuitk.FORMAT_LABELS['word'])
+            app._on_format_change()
+            app._smart_auto_gen = False
+            lwuitk.messagebox.showwarning = lambda title, msg, **kw: alerts.append((title, msg))
+            try:
+                app._on_scan_done((ext_dir, t_scan, None, True))
+            finally:
+                lwuitk.messagebox.showwarning = orig_warn
+            expected_docx = os.path.join(ext_out_dir, lwuitk.DEFAULT_WORD)
+            check('仅提取且输出格式为 Word 时默认填 auto_output.docx',
+                  os.path.normcase(app.var_out.get()) == os.path.normcase(expected_docx),
+                  app.var_out.get())
+            app.var_format.set(lwuitk.FORMAT_LABELS['md'])
+            app._on_format_change()
 
             # 保存设置应记录 smart_out_dir
             app._save_settings()

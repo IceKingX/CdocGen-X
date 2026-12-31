@@ -54,7 +54,7 @@ except ImportError:                      # 不作为包导入时(例如直接运
     import func_index
     import visio_out, word_out
 
-GUI_VERSION = "0.2.50.2026.12"  # 桌面界面版本
+GUI_VERSION = "0.2.51.2026.12"  # 桌面界面版本
 # 智能模式: 按名单从代码目录提取函数实现到 yy.mm.dd-hh.mm.ss.c, 再衔接常规模式生成
 FUNC_SELECT_ENABLED = True
 
@@ -2373,12 +2373,17 @@ class CDocGenGUI:
         self._on_mode_change()
         self.set_status(f'已提取 {len(report.written)} 个函数 -> {c_path}', 'ok')
 
+        # 仅提取也要补上默认输出文件, 否则切回常规模式后「输出文件」仍是空的
+        word = self.format_key() == 'word'
+        default_doc = DEFAULT_WORD if word else DEFAULT_OUTPUT
+        cur_out = self.var_out.get().strip().strip('"')
+        if not cur_out:
+            self.var_out.set(os.path.join(out_dir, default_doc))
+        elif self._smart_auto_gen and os.path.normcase(os.path.dirname(to_abs(cur_out))) != os.path.normcase(out_dir):
+            # 提取并生成时, 输出文件若不在本次输出目录下, 改到该目录, 避免写到上一次的位置
+            self.var_out.set(os.path.join(out_dir, default_doc))
+
         if self._smart_auto_gen:
-            word = self.format_key() == 'word'
-            default_doc = DEFAULT_WORD if word else DEFAULT_OUTPUT
-            cur_out = self.var_out.get().strip().strip('"')
-            if not cur_out or os.path.normcase(os.path.dirname(to_abs(cur_out))) != os.path.normcase(out_dir):
-                self.var_out.set(os.path.join(out_dir, default_doc))
             self._auto_yes = ctx.get('auto', False)
             self.root.after(0, self.on_generate)
 
