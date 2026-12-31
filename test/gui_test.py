@@ -45,6 +45,7 @@
 
 import filecmp
 import gc
+import json
 import os
 import re
 import subprocess
@@ -58,7 +59,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import gui.lwuitk as lwuitk  # noqa: E402
-from gui import flowchart, func_index, visio_out  # noqa: E402
+from gui import flowchart, func_index, update as app_update, visio_out  # noqa: E402
 
 SAMPLE_A = '''/**
  * @brief sync_adjust 根据距离校正交叉点
@@ -2499,6 +2500,121 @@ if __name__ == '__main__':
                 root_r.after_cancel(after_id)
             root_r.destroy()
             gc.collect()
+
+        # 检查更新: 版本比较、清单校验、本机 HTTP 下载与哈希
+        check('默认更新地址指向 GitHub 最新 Release',
+              app_update.UPDATE_MANIFEST_URL ==
+              'https://github.com/IceKingX/CdocGen-X/releases/latest/download/update.json')
+        check('远端版本高于本机时判定为有更新',
+              app_update.is_newer('0.2.53.2026.12', '0.2.52.2026.12'))
+        check('版本相同或更低时不提示更新',
+              not app_update.is_newer('0.2.52.2026.12', '0.2.52.2026.12')
+              and not app_update.is_newer('0.2.51.2026.12', '0.2.52.2026.12'))
+        try:
+            app_update.parse_version('不是版本')
+            check('无法解析的版本号被拒绝', False)
+        except app_update.UpdateError:
+            check('无法解析的版本号被拒绝', True)
+        try:
+            app_update.validate_manifest({'version': '0.2.53.2026.12', 'url': 'http://x/a.exe'})
+            check('清单缺少字段时被拒绝', False)
+        except app_update.UpdateError as e:
+            check('清单缺少字段时被拒绝', '缺少字段' in str(e), str(e))
+        try:
+            app_update.validate_manifest({
+                'version': '0.2.53.2026.12', 'url': 'file:///tmp/a.exe',
+                'sha256': 'a' * 64, 'size': 10})
+            check('非 http 下载地址被拒绝', False)
+        except app_update.UpdateError:
+            check('非 http 下载地址被拒绝', True)
+
+        import hashlib
+        import http.server
+        import threading
+        payload = b'cdocgen-update-payload'
+        digest = hashlib.sha256(payload).hexdigest()
+        manifest_ok = {
+            'version': '9.9.9.2026.12',
+            'url': '',
+            'sha256': digest,
+            'size': len(payload),
+            'notes': '测试更新',
+        }
+
+        class _H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == '/update.json':
+                    body = json.dumps(manifest_ok).encode('utf-8')
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                elif self.path == '/cdocgen-gui.exe':
+                    self.send_response(200)
+                    self.send_header('Content-Length', str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                else:
+                    self.send_error(404)
+
+            def log_message(self, *_args):
+                pass
+
+        httpd = http.server.HTTPServer(('127.0.0.1', 0), _H)
+        port = httpd.server_address[1]
+        manifest_ok['url'] = 'http://127.0.0.1:%d/cdocgen-gui.exe' % port
+        th = threading.Thread(target=httpd.serve_forever, daemon=True)
+        th.start()
+        old_env = os.environ.get('CDOCGEN_UPDATE_URL')
+        os.environ['CDOCGEN_UPDATE_URL'] = 'http://127.0.0.1:%d/update.json' % port
+        try:
+            got = app_update.fetch_manifest()
+            check('能从本机地址读到更新清单',
+                  got['version'] == '9.9.9.2026.12' and got['sha256'] == digest, str(got))
+            dest = os.path.join(TMP, 'downloaded.exe')
+            app_update.download_update(got, dest)
+            check('下载文件大小和哈希一致',
+                  os.path.isfile(dest) and open(dest, 'rb').read() == payload)
+            bad = dict(got)
+            bad['sha256'] = '0' * 64
+            bad_dest = os.path.join(TMP, 'bad.exe')
+            try:
+                app_update.download_update(bad, bad_dest)
+                check('哈希不符时拒绝并删除下载文件', False)
+            except app_update.UpdateError:
+                check('哈希不符时拒绝并删除下载文件', not os.path.isfile(bad_dest))
+        finally:
+            httpd.shutdown()
+            if old_env is None:
+                os.environ.pop('CDOCGEN_UPDATE_URL', None)
+            else:
+                os.environ['CDOCGEN_UPDATE_URL'] = old_env
+
+        root_u = tk.Tk()
+        root_u.withdraw()
+        try:
+            app_u = lwuitk.CDocGenGUI(root_u, settings_path=os.path.join(TMP, 'upd_settings.json'))
+            check('界面有检查更新按钮', hasattr(app_u, 'on_check_update'))
+            infos = []
+            orig_info = lwuitk.messagebox.showinfo
+            lwuitk.messagebox.showinfo = lambda title, msg, **kw: infos.append((title, msg))
+            old_url = app_update.UPDATE_MANIFEST_URL
+            old_env2 = os.environ.pop('CDOCGEN_UPDATE_URL', None)
+            app_update.UPDATE_MANIFEST_URL = ''
+            try:
+                app_u.on_check_update()
+            finally:
+                lwuitk.messagebox.showinfo = orig_info
+                app_update.UPDATE_MANIFEST_URL = old_url
+                if old_env2 is not None:
+                    os.environ['CDOCGEN_UPDATE_URL'] = old_env2
+            check('未配置更新地址时给出提示',
+                  infos and '尚未配置' in infos[0][0], str(infos))
+        finally:
+            for after_id in root_u.tk.splitlist(root_u.tk.call('after', 'info')):
+                root_u.after_cancel(after_id)
+            root_u.destroy()
     finally:
         import shutil
         shutil.rmtree(TMP, ignore_errors=True)

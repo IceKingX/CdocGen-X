@@ -48,13 +48,15 @@ from tkinter import filedialog, messagebox, ttk
 try:
     from . import flowchart
     from . import func_index
+    from . import update as app_update
     from . import visio_out, word_out
 except ImportError:                      # 不作为包导入时(例如直接运行本文件)
     import flowchart
     import func_index
+    import update as app_update
     import visio_out, word_out
 
-GUI_VERSION = "0.2.51.2026.12"  # 桌面界面版本
+GUI_VERSION = "0.2.52.2026.12"  # 桌面界面版本
 # 智能模式: 按名单从代码目录提取函数实现到 yy.mm.dd-hh.mm.ss.c, 再衔接常规模式生成
 FUNC_SELECT_ENABLED = True
 
@@ -1334,6 +1336,8 @@ class CDocGenGUI:
         self._last_extract_report = None
         self._theme_poll_id = None
         self._theme_updating = False
+        self._update_busy = False       # 正在检查或下载更新
+        self._update_silent = False     # 启动时的静默检查, 失败不弹窗
 
         # 先读设置里的主题偏好, 建界面前就落到对应色板, 避免先闪浅色再切
         self.settings = self._read_settings_dict()
@@ -1382,7 +1386,11 @@ class CDocGenGUI:
                           'status': lambda payload: self.set_status(*payload),
                           'done': self.on_done, 'fail': self.on_fail,
                           'scan_prog': self._on_scan_prog,
-                          'scan_done': self._on_scan_done}
+                          'scan_done': self._on_scan_done,
+                          'update_prog': self._on_update_prog,
+                          'update_manifest': self._on_update_manifest,
+                          'update_fail': self._on_update_fail,
+                          'update_ready': self._on_update_ready}
         self._drop_targets = []          # 已 RegisterDragDrop 的 hwnd, 关闭时 Revoke
         self._drop_pending = []          # OLE 回调里只往这里塞 (路径列表, 屏幕坐标), 主线程轮询处理
         self._drop_poll_id = None
@@ -1421,6 +1429,9 @@ class CDocGenGUI:
                 self.root.after(400, self.on_generate)
             else:
                 self.append_log('启动参数带有 --run: 缺少源文件或输出文件, 未自动开始', 'warn')
+        elif self._show_on_start:
+            # 启动参数自动生成时不检查更新, 避免快捷方式被更新询问打断
+            self.root.after(1200, self._startup_update_check)
 
     # ------------------------------------------------------------------
     #   界面
@@ -1722,6 +1733,7 @@ class CDocGenGUI:
         self._button(side, '清空日志', self.clear_log).pack(fill='x', pady=s(3))
         self._button(side, '复制日志', self.copy_log).pack(fill='x', pady=s(3))
         self._button(side, '使用说明', self.open_help).pack(fill='x', pady=s(3))
+        self._button(side, '检查更新', self.on_check_update).pack(fill='x', pady=s(3))
         self._button(side, '关于', self.show_about).pack(fill='x', pady=s(3))
 
     @property
@@ -2180,7 +2192,7 @@ class CDocGenGUI:
             self.progress.pack_forget()
 
     def on_smart_extract(self, auto_generate=False):
-        if self.busy or self._scanning:
+        if self.busy or self._scanning or self._update_busy:
             return
         root = self.var_code_dir.get().strip().strip('"')
         if not root:
@@ -2634,7 +2646,8 @@ class CDocGenGUI:
                  smart_out_dir=self.var_smart_out_dir.get().strip(),
                  ignore_case=self.var_ignore_case.get(),
                  func_mode=self.var_func_mode.get(),
-                 theme=self.theme_key())
+                 theme=self.theme_key(),
+                 update_check_date=self.settings.get('update_check_date', ''))
         g.pop('embedded', None)   # 已经改成"流程图"下拉框, 不再保存旧开关
         try:
             os.makedirs(os.path.dirname(self._settings_path), exist_ok=True)
@@ -3015,7 +3028,7 @@ class CDocGenGUI:
     #   生成
     # ------------------------------------------------------------------
     def on_generate(self):
-        if self.busy or self._scanning:
+        if self.busy or self._scanning or self._update_busy:
             return
         if self.func_mode():
             self.on_smart_extract(auto_generate=True)
@@ -3717,16 +3730,176 @@ class CDocGenGUI:
             messagebox.showwarning('无法打开', f'无法打开使用说明:\n\n{e}', parent=self.root)
 
     def show_about(self):
-        messagebox.showinfo(
-            '关于',
-            f'cdocgen 文档生成工具 (桌面版)\n\n'
+        win = tk.Toplevel(self.root)
+        win.title('关于')
+        win.transient(self.root)
+        win.configure(bg=UI_BG)
+        win.resizable(False, False)
+        s = self._scale
+        text = (
+            'cdocgen 文档生成工具 (桌面版)\n\n'
             f'内核版本: cdocgen v{core_version()}\n'
             f'界面版本: v{GUI_VERSION}\n\n'
             '与命令行版 cdocgen 使用同一套解析代码,\n'
             '并对源文件编码和有问题的文件做了额外处理.\n'
             '流程图可以直接保存成 PNG 图片(不需要 Java, 不需要联网);\n'
-            '也可以输出 Word 文档, 流程图是可编辑的 Visio 对象(需要安装 Visio).',
-            parent=self.root)
+            '也可以输出 Word 文档, 流程图是可编辑的 Visio 对象(需要安装 Visio).'
+        )
+        ttk.Label(win, text=text, justify='left', style='TLabel').pack(
+            anchor='w', padx=s(18), pady=(s(16), s(8)))
+        bar = ttk.Frame(win, style='App.TFrame')
+        bar.pack(fill='x', padx=s(18), pady=(0, s(14)))
+
+        def do_check():
+            win.destroy()
+            self.on_check_update()
+
+        self._button(bar, '检查更新', do_check).pack(side='left')
+        self._button(bar, '关闭', win.destroy, accent=True).pack(side='right')
+        win.grab_set()
+        win.focus_set()
+
+    def _startup_update_check(self):
+        if getattr(self, '_closing', False) or self._update_busy:
+            return
+        if not app_update.manifest_url():
+            return
+        today = time.strftime('%Y-%m-%d')
+        if self.settings.get('update_check_date') == today:
+            return
+        self._begin_update_check(silent=True)
+
+    def on_check_update(self):
+        if self._update_busy:
+            return
+        if self.busy or self._scanning:
+            messagebox.showinfo('请稍候', '正在生成或扫描, 请等当前任务结束后再检查更新.', parent=self.root)
+            return
+        if not app_update.manifest_url():
+            messagebox.showinfo('尚未配置更新地址',
+                                '还没有配置更新地址, 暂时不能检查更新.',
+                                parent=self.root)
+            return
+        self._begin_update_check(silent=False)
+
+    def _begin_update_check(self, silent):
+        self._update_busy = True
+        self._update_silent = silent
+        if not silent:
+            self.set_status('正在检查更新…', 'busy')
+        q = self.q
+
+        def work():
+            try:
+                manifest = app_update.fetch_manifest()
+                q.put(('update_manifest', (manifest, silent)))
+            except app_update.UpdateError as e:
+                q.put(('update_fail', (str(e), silent)))
+            except Exception as e:
+                q.put(('update_fail', ('检查更新失败: %s' % e, silent)))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _mark_update_checked(self):
+        self.settings['update_check_date'] = time.strftime('%Y-%m-%d')
+        self._save_settings()
+
+    def _on_update_fail(self, payload):
+        reason, silent = payload
+        self._update_busy = False
+        if silent:
+            self.append_log('启动时检查更新未完成: %s' % reason, 'warn')
+            return
+        self.set_status('检查更新失败', 'warn')
+        self.append_log('检查更新失败: %s' % reason, 'err')
+        messagebox.showwarning('检查更新失败', reason, parent=self.root)
+
+    def _on_update_manifest(self, payload):
+        manifest, silent = payload
+        self._update_busy = False
+        self._mark_update_checked()
+        try:
+            newer = app_update.is_newer(manifest['version'], GUI_VERSION)
+        except app_update.UpdateError as e:
+            self._on_update_fail((str(e), silent))
+            return
+        if not newer:
+            if not silent:
+                self.set_status('已是最新版本', 'ok')
+                messagebox.showinfo('检查更新',
+                                    '当前已是最新版本 v%s。' % GUI_VERSION,
+                                    parent=self.root)
+            return
+        notes = manifest.get('notes') or '没有提供更新说明'
+        if not messagebox.askyesno(
+                '发现新版本',
+                '发现新版本 v%s（当前 v%s）。\n\n%s\n\n是否现在下载并更新？'
+                % (manifest['version'], GUI_VERSION, notes),
+                parent=self.root):
+            self.append_log('已取消更新到 v%s' % manifest['version'])
+            if not silent:
+                self.set_status('已取消更新', 'normal')
+            return
+        if self.busy or self._scanning:
+            messagebox.showinfo('请稍候', '正在生成或扫描, 请等当前任务结束后再更新.', parent=self.root)
+            return
+        self._start_update_download(manifest)
+
+    def _start_update_download(self, manifest):
+        if not is_frozen():
+            messagebox.showinfo(
+                '源码运行不能自动替换',
+                '当前是从源码运行, 不能自动替换程序。\n请使用打包后的 cdocgen-gui.exe 更新。',
+                parent=self.root)
+            return
+        exe_path = sys.executable
+        if not app_update.dir_writable(os.path.dirname(exe_path)):
+            messagebox.showwarning(
+                '无法更新',
+                '程序所在目录不能写入。\n请把 cdocgen-gui.exe 放到有写权限的目录后再更新。',
+                parent=self.root)
+            return
+        self._update_busy = True
+        self.set_status('正在下载新版本…', 'busy')
+        dest = app_update.downloaded_exe_path()
+        q = self.q
+
+        def progress(got, total):
+            q.put(('update_prog', (got, total)))
+
+        def work():
+            try:
+                app_update.download_update(manifest, dest, progress=progress)
+                q.put(('update_ready', (manifest, dest, exe_path)))
+            except app_update.UpdateError as e:
+                q.put(('update_fail', (str(e), False)))
+            except Exception as e:
+                q.put(('update_fail', ('下载更新失败: %s' % e, False)))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_update_prog(self, payload):
+        got, total = payload
+        if total:
+            self.set_status('正在下载新版本 (%d%%)' % int(got * 100 / total), 'busy')
+
+    def _on_update_ready(self, payload):
+        manifest, dest, exe_path = payload
+        self._update_busy = False
+        if self.busy or self._scanning:
+            messagebox.showinfo('请稍候', '正在生成或扫描, 请等当前任务结束后再更新.', parent=self.root)
+            return
+        try:
+            app_update.launch_replace(os.getpid(), exe_path, dest)
+        except app_update.UpdateError as e:
+            self._on_update_fail((str(e), False))
+            return
+        self.append_log('已下载 v%s, 即将退出并替换程序' % manifest['version'])
+        self._closing = True
+        self._scan_cancel = True
+        self._save_settings()
+        self._disable_file_drop()
+        self.root.destroy()
 
     def on_close(self):
         if self.busy:
@@ -3753,6 +3926,7 @@ class CDocGenGUI:
 
 
 def main(argv=None):
+    app_update.cleanup_old_exe()
     enable_dpi_awareness()
     root = tk.Tk()
     # 先隐藏窗口再建界面与测算尺寸, 避免启动瞬间闪出空白小框
