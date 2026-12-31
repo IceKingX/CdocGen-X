@@ -2615,6 +2615,65 @@ if __name__ == '__main__':
             for after_id in root_u.tk.splitlist(root_u.tk.call('after', 'info')):
                 root_u.after_cancel(after_id)
             root_u.destroy()
+
+        # 启动时主窗口居中
+        import ctypes
+        import time as _time
+        from ctypes import wintypes as _wt
+
+        class _RECT(ctypes.Structure):
+            _fields_ = [('left', _wt.LONG), ('top', _wt.LONG),
+                        ('right', _wt.LONG), ('bottom', _wt.LONG)]
+
+        class _MONITORINFO(ctypes.Structure):
+            _fields_ = [('cbSize', _wt.DWORD), ('rcMonitor', _RECT),
+                        ('rcWork', _RECT), ('dwFlags', _wt.DWORD)]
+
+        root_c = tk.Tk()
+        root_c.withdraw()
+        try:
+            app_c = lwuitk.CDocGenGUI(
+                root_c, settings_path=os.path.join(TMP, 'center_settings.json'),
+                show_on_start=True)
+            deadline = _time.time() + 3
+            while _time.time() < deadline:
+                root_c.update()
+                _time.sleep(0.02)
+                if root_c.winfo_viewable():
+                    try:
+                        if float(root_c.attributes('-alpha')) >= 0.99:
+                            break
+                    except tk.TclError:
+                        break
+            root_c.update_idletasks()
+            root_c.update()
+            user32 = ctypes.windll.user32
+            user32.GetAncestor.restype = _wt.HWND
+            user32.GetAncestor.argtypes = [_wt.HWND, _wt.UINT]
+            user32.GetWindowRect.argtypes = [_wt.HWND, ctypes.POINTER(_RECT)]
+            user32.MonitorFromWindow.restype = _wt.HANDLE
+            user32.MonitorFromWindow.argtypes = [_wt.HWND, _wt.DWORD]
+            user32.GetMonitorInfoW.argtypes = [_wt.HANDLE, ctypes.POINTER(_MONITORINFO)]
+            hwnd = user32.GetAncestor(root_c.winfo_id(), 2)
+            rect = _RECT()
+            user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            info = _MONITORINFO()
+            info.cbSize = ctypes.sizeof(_MONITORINFO)
+            mon = user32.MonitorFromWindow(hwnd, 2)
+            user32.GetMonitorInfoW(mon, ctypes.byref(info))
+            work = info.rcWork
+            dx = ((rect.left + rect.right) / 2.0) - ((work.left + work.right) / 2.0)
+            dy = ((rect.top + rect.bottom) / 2.0) - ((work.top + work.bottom) / 2.0)
+            check('启动时主窗口位于当前显示器工作区中央',
+                  abs(dx) <= 24 and abs(dy) <= 24,
+                  'dx=%.1f dy=%.1f rect=%s work=%s' % (
+                      dx, dy,
+                      (rect.left, rect.top, rect.right, rect.bottom),
+                      (work.left, work.top, work.right, work.bottom)))
+        finally:
+            for after_id in root_c.tk.splitlist(root_c.tk.call('after', 'info')):
+                root_c.after_cancel(after_id)
+            root_c.destroy()
     finally:
         import shutil
         shutil.rmtree(TMP, ignore_errors=True)

@@ -1779,9 +1779,125 @@ class CDocGenGUI:
         min_w = min(max(req_w, s(900)), max_w)
         min_h = min(max(req_h - s(40), s(680)), max_h)
         self.root.minsize(min_w, min_h)
-        x = max(0, (sw - width) // 2)
-        y = max(0, (sh - height) // 2 - 20)
+        left, top, right, bottom = self._monitor_work_area()
+        x = left + max(0, (right - left - width) // 2)
+        y = top + max(0, (bottom - top - height) // 2)
         self.root.geometry(f'{width}x{height}+{x}+{y}')
+
+    def _monitor_work_area(self):
+        """当前显示器的工作区, 不含任务栏. 优先鼠标所在的那块屏幕."""
+        if sys.platform == 'win32':
+            try:
+                import ctypes
+                from ctypes import wintypes
+
+                class POINT(ctypes.Structure):
+                    _fields_ = [('x', wintypes.LONG), ('y', wintypes.LONG)]
+
+                class RECT(ctypes.Structure):
+                    _fields_ = [('left', wintypes.LONG), ('top', wintypes.LONG),
+                                ('right', wintypes.LONG), ('bottom', wintypes.LONG)]
+
+                class MONITORINFO(ctypes.Structure):
+                    _fields_ = [('cbSize', wintypes.DWORD), ('rcMonitor', RECT),
+                                ('rcWork', RECT), ('dwFlags', wintypes.DWORD)]
+
+                user32 = ctypes.windll.user32
+                pt = POINT()
+                if user32.GetCursorPos(ctypes.byref(pt)):
+                    mon = user32.MonitorFromPoint(pt, 2)  # MONITOR_DEFAULTTONEAREST
+                    info = MONITORINFO()
+                    info.cbSize = ctypes.sizeof(MONITORINFO)
+                    if mon and user32.GetMonitorInfoW(mon, ctypes.byref(info)):
+                        work = info.rcWork
+                        return work.left, work.top, work.right, work.bottom
+            except Exception:
+                pass
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        return 0, 0, sw, sh
+
+    def _window_outer_size(self, width=None, height=None):
+        """窗口外框尺寸, 含标题栏和边框. 还没显示时退回给定的客户区尺寸."""
+        viewable = False
+        try:
+            viewable = bool(self.root.winfo_viewable())
+        except tk.TclError:
+            viewable = False
+        if sys.platform == 'win32' and viewable:
+            try:
+                import ctypes
+                from ctypes import wintypes
+
+                class RECT(ctypes.Structure):
+                    _fields_ = [('left', wintypes.LONG), ('top', wintypes.LONG),
+                                ('right', wintypes.LONG), ('bottom', wintypes.LONG)]
+
+                user32 = ctypes.windll.user32
+                user32.GetAncestor.restype = wintypes.HWND
+                user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+                user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(RECT)]
+                hwnd = user32.GetAncestor(self.root.winfo_id(), 2)
+                rect = RECT()
+                if hwnd and user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+                    outer_w = rect.right - rect.left
+                    outer_h = rect.bottom - rect.top
+                    if outer_w > 1 and outer_h > 1:
+                        return outer_w, outer_h
+            except Exception:
+                pass
+        if width and height:
+            return width, height
+        try:
+            return max(self.root.winfo_width(), 1), max(self.root.winfo_height(), 1)
+        except tk.TclError:
+            return width or 1, height or 1
+
+    def _center_window_when_ready(self, tries=0):
+        """窗口真正显示并有尺寸后再按外框居中, 避免启动瞬间尺寸还是 1x1."""
+        try:
+            ready = self.root.winfo_viewable() and self.root.winfo_width() > 1
+        except tk.TclError:
+            return
+        if not ready and tries < 20:
+            self.root.after(30, lambda: self._center_window_when_ready(tries + 1))
+            return
+        self._center_window()
+
+    def _center_window(self, width=None, height=None):
+        """启动时把主窗口放到当前显示器工作区中央."""
+        try:
+            self.root.update_idletasks()
+        except tk.TclError:
+            return
+        outer_w, outer_h = self._window_outer_size(width, height)
+        left, top, right, bottom = self._monitor_work_area()
+        work_w = max(1, right - left)
+        work_h = max(1, bottom - top)
+        x = left + max(0, (work_w - outer_w) // 2)
+        y = top + max(0, (work_h - outer_h) // 2)
+        if sys.platform == 'win32':
+            try:
+                import ctypes
+                from ctypes import wintypes
+                user32 = ctypes.windll.user32
+                user32.GetAncestor.restype = wintypes.HWND
+                user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+                user32.SetWindowPos.argtypes = [
+                    wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
+                    ctypes.c_int, ctypes.c_int, wintypes.UINT]
+                hwnd = user32.GetAncestor(self.root.winfo_id(), 2)
+                # SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+                if hwnd and user32.SetWindowPos(hwnd, 0, int(x), int(y), 0, 0, 0x0001 | 0x0004 | 0x0010):
+                    return
+            except Exception:
+                pass
+        try:
+            cur = self.root.geometry()
+            size = cur.split('+', 1)[0].split('-', 1)[0]
+            self.root.geometry(f'{size}+{x}+{y}')
+        except tk.TclError:
+            pass
 
     def _ensure_window_fits(self):
         """切到内容更高的模式时按需撑大窗口(不缩小), 避免右侧按钮或底部被挤压."""
@@ -1818,6 +1934,7 @@ class CDocGenGUI:
             self.root.update_idletasks()
         except tk.TclError:
             return
+        self.root.after(0, self._center_window_when_ready)
         enable_modern_chrome(self.root, dark=(self._effective_theme == 'dark'))
         self._enable_file_drop()
         self._play_open_animation()
